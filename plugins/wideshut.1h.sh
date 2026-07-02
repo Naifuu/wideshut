@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # <xbar.title>WideShut</xbar.title>
-# <xbar.version>v1.1.0</xbar.version>
+# <xbar.version>v1.2.0</xbar.version>
 # <xbar.author>Naifuu</xbar.author>
 # <xbar.author.github>Naifuu</xbar.author.github>
 # <xbar.desc>Keep your Mac wide awake — even with the lid shut — while the screen goes dark.</xbar.desc>
@@ -32,9 +32,6 @@ case "${1:-}" in
   off)
     "$SUDO" -n "$PMSET" -a disablesleep 0
     exit $? ;;
-  blank)
-    "$PMSET" displaysleepnow
-    exit 0 ;;
 esac
 
 # ── Menu rendering ──────────────────────────────────────────────────────────
@@ -52,7 +49,6 @@ if [ "$state" = "1" ]; then
   echo "Lid can be shut; system stays awake, screen dark. | size=12 color=#8E8E93"
   echo "---"
   echo "Let it sleep normally | sfimage=moon.zzz.fill bash=\"$SELF\" param1=off terminal=false refresh=true"
-  echo "Blank display now | sfimage=moon.fill bash=\"$SELF\" param1=blank terminal=false"
 else
   # ── NORMAL SLEEP ──
   echo "| sfimage=eye.slash"

@@ -67,15 +67,31 @@ cd wideshut
 ./install.sh
 ```
 
-The installer will:
+The installer (**run once**) will:
 1. Add `/etc/sudoers.d/wideshut` (asks for your admin password **once**),
    scoped to *exactly* `pmset -a disablesleep 1` and `... 0` — nothing else.
-2. Copy the plugin into your SwiftBar plugin folder and launch SwiftBar.
+2. Copy the plugin into your SwiftBar plugin folder.
+3. Install a **guard LaunchAgent** (see below) and set **SwiftBar to launch at
+   login**, then start it.
+
+You never "install" or "run" it again — SwiftBar auto-starts at login, so the
+eye is always in your menu bar. If you ever quit SwiftBar, just reopen it
+(Spotlight → *SwiftBar*, or `open -a SwiftBar`).
 
 ## Usage
 
-Click the eye → **“Keep awake — lid can be shut.”** The eye turns red; you can
-now close the lid and walk away. Click again → **“Let it sleep normally.”**
+Click the eye → **“Keep awake — lid can be shut.”** The eye turns red, the
+screen sleeps; you can now close the lid and walk away. Click again → **“Let it
+sleep normally.”**
+
+## Disable on exit (the guard)
+
+`disablesleep` is a **global system flag**, not tied to any process — so if
+SwiftBar quit while WideShut was on, the Mac would be stuck awake with no eye to
+turn it off. To prevent that, the installer adds a small guard LaunchAgent
+(`com.naifuu.wideshut.guard`) that runs at login and every 60 s: **if SwiftBar
+isn't running but sleep is still disabled, it restores normal sleep.** So
+quitting WideShut (or a crash, or logout) reliably re-enables sleep.
 
 ## ⚠️ Important cautions
 
@@ -102,7 +118,9 @@ eye accordingly. Its menu actions re-invoke the same script with an argument:
 - **on** → `sudo -n pmset -a disablesleep 1 && pmset displaysleepnow`
   (keep the system awake, then blank the internal display)
 - **off** → `sudo -n pmset -a disablesleep 0`
-- **blank** → `pmset displaysleepnow` (re-blank the panel on demand)
+
+A guard LaunchAgent (`bin/wideshut-guard.sh`) enforces "disable on exit" — see
+[above](#disable-on-exit-the-guard).
 
 The `sudo -n` is non-interactive and only succeeds because of the scoped sudoers
 rule — so it never hangs waiting for a password. `displaysleepnow` needs no
