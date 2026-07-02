@@ -3,8 +3,10 @@
 **The lid is shut, but your Mac is wide awake.**
 
 A one-click menu-bar toggle that keeps your Mac from sleeping — *even with the
-lid closed, on battery, with no external display.* It flips the one macOS power
-setting that actually survives a lid close on Apple Silicon: `disablesleep`.
+lid closed, on battery, with no external display* — while letting the **screen
+go dark**. It flips the one macOS power setting that actually survives a lid
+close on Apple Silicon (`disablesleep`) and puts the internal display to sleep,
+so the machine keeps working but the panel isn't left glowing under the lid.
 
 > Named after *Eyes Wide Shut* — lid **shut**, eyes (and CPU) **wide** open.
 
@@ -34,8 +36,20 @@ prompt every time.
 
 - 👁 An eye in your menu bar: **red = wide awake**, **outline = normal sleep**.
 - One click to toggle. No terminal, no password prompt after install.
+- **Screen goes dark, system stays up.** Enabling also runs `displaysleepnow`,
+  so the internal panel sleeps instead of glowing against the keyboard.
 - Self-contained: `disablesleep` blocks idle sleep *and* lid-close sleep, so you
   don't need a separate caffeinate tool running alongside it.
+
+### Why the screen goes *dark*, not fully *off*
+
+Truly powering off the built-in panel in clamshell mode *without* an external
+monitor isn't exposed by macOS — it's gated behind a WindowServer/SkyLight
+private API that rejects unauthorized callers even with SIP disabled ([someone
+spent 4 days proving this](https://alinpanaitiu.com/blog/turn-off-macbook-display-clamshell/)).
+So WideShut does the next best thing: it **sleeps** the display. With the lid
+shut there's no keyboard/trackpad input to wake it, so the backlight stays off —
+same practical result (dark panel, no wasted light/heat), no private APIs.
 
 ## Requirements
 
@@ -82,10 +96,18 @@ Restores normal sleep, removes the sudoers rule and the plugin.
 
 ## How it works
 
-`plugins/wideshut.1h.sh` reads the current state from `pmset -g`, renders the
-eye accordingly, and its toggle action runs `sudo -n pmset -a disablesleep 0|1`.
-The `sudo -n` is non-interactive and only succeeds because of the scoped
-sudoers rule — so it never hangs waiting for a password.
+`plugins/wideshut.1h.sh` reads the current state from `pmset -g` and renders the
+eye accordingly. Its menu actions re-invoke the same script with an argument:
+
+- **on** → `sudo -n pmset -a disablesleep 1 && pmset displaysleepnow`
+  (keep the system awake, then blank the internal display)
+- **off** → `sudo -n pmset -a disablesleep 0`
+- **blank** → `pmset displaysleepnow` (re-blank the panel on demand)
+
+The `sudo -n` is non-interactive and only succeeds because of the scoped sudoers
+rule — so it never hangs waiting for a password. `displaysleepnow` needs no
+privileges. If the `sudo` step fails, the `&&` ensures the screen is *not*
+blanked, so a failed toggle never leaves you with a dark screen and no effect.
 
 ## License
 

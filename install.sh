@@ -46,7 +46,8 @@ echo "✓ Installed $SUDOERS_FILE"
 # ── 3. Install the plugin into SwiftBar's plugin folder ─────────────
 PLUGIN_DIR="$(defaults read com.ameba.SwiftBar PluginDirectory 2>/dev/null || true)"
 if [ -z "${PLUGIN_DIR:-}" ]; then
-  PLUGIN_DIR="$HOME/Library/Application Support/SwiftBar/Plugins"
+  # Space-free path on purpose — the plugin re-invokes itself by absolute path.
+  PLUGIN_DIR="$HOME/.config/swiftbar/plugins"
   mkdir -p "$PLUGIN_DIR"
   defaults write com.ameba.SwiftBar PluginDirectory "$PLUGIN_DIR"
   echo "✓ Set SwiftBar plugin folder → $PLUGIN_DIR"
