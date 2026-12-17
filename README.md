@@ -102,6 +102,20 @@ quitting WideShut (or a crash, or logout) reliably re-enables sleep.
   point — the screen locking while the machine keeps working is usually what you
   want).
 
+## Security note
+
+`install.sh` writes one file, `/etc/sudoers.d/wideshut`. It lets your user run
+exactly two commands as root without a password:
+
+```
+<you> ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 1, /usr/bin/pmset -a disablesleep 0
+```
+
+Nothing else is granted. Other `pmset` arguments still ask for a password. The
+installer checks the rule with `visudo -cf` before it installs it, and sets the
+file to `root:wheel`, mode `0440`. Read the rule in `install.sh` before you run
+it. `./uninstall.sh` removes the file.
+
 ## Uninstall
 
 ```sh
